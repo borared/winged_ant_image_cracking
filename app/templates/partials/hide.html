@@ -1,9 +1,9 @@
 <div class="grid">
   <div>
     <label class="dropzone" id="hide-drop">
-      <input type="file" id="hide-file" accept="image/*" hidden>
+      <input type="file" id="hide-file" accept="image/*,.heic,.heif,.svg" hidden>
       <img id="hide-preview" class="preview" alt="" hidden>
-      <span class="dz-text">Drop a cover image here<br><small>or click to choose · PNG recommended</small></span>
+      <span class="dz-text">Drop a cover image here<br><small>or click to choose · PNG, JPG, WebP, GIF, BMP, TIFF, HEIC, SVG</small></span>
     </label>
     <div class="capacity" id="hide-capacity" hidden>
       <div class="cap-bar"><div class="cap-fill" id="cap-fill"></div></div>
@@ -30,6 +30,14 @@
           <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.6 9.6 0 0 1 12 5c7 0 11 7 11 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></svg>
         </button>
       </span>
+    </label>
+    <label>Save as
+      <select id="hide-format">
+        <option value="png">PNG (recommended)</option>
+        <option value="webp">WebP (lossless)</option>
+        <option value="tiff">TIFF</option>
+        <option value="bmp">BMP</option>
+      </select>
     </label>
     <button type="submit" class="btn" id="hide-btn">Hide &amp; Download</button>
     <div class="result" id="hide-result" hidden>

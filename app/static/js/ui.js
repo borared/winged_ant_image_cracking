@@ -8,17 +8,58 @@ const UI = (() => {
     setTimeout(() => el.remove(), ms);
   }
 
+  const ext = (file) => (file.name.split(".").pop() || "").toLowerCase();
+  const isSvg = (file) => file.type === "image/svg+xml" || ext(file) === "svg";
+  const isHeic = (file) => /^image\/hei[cf]/.test(file.type) || ["heic", "heif"].includes(ext(file));
+  const isImage = (file) => file.type.startsWith("image/") || isHeic(file) || isSvg(file);
+
+  /** SVG is vector art: draw it onto a canvas and upload the result as a PNG bitmap. */
+  async function svgToPng(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("Could not read this SVG file."));
+        el.src = url;
+      });
+      // SVGs without a fixed size report 0 or a tiny default; give them a usable canvas.
+      let w = img.naturalWidth || 1024, h = img.naturalHeight || 1024;
+      const scale = Math.max(1, 1024 / Math.max(w, h));
+      w = Math.round(w * scale); h = Math.round(h * scale);
+      const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      return new File([blob], file.name.replace(/\.svg$/i, "") + ".png", { type: "image/png" });
+    } finally { URL.revokeObjectURL(url); }
+  }
+
   /** Wire a <label class="dropzone"> + hidden file input. Calls onFile(file). */
   function dropzone(zoneId, inputId, previewId, onFile) {
     const zone = document.getElementById(zoneId);
     const input = document.getElementById(inputId);
     const preview = document.getElementById(previewId);
+    const text = zone.querySelector(".dz-text");
+    const originalText = text.innerHTML;
     let current = null;
 
-    const set = (file) => {
+    // Browsers other than Safari can't draw HEIC: show the file name instead of a broken image.
+    preview.addEventListener("error", () => {
+      if (!current) return;
+      preview.hidden = true;
+      zone.classList.remove("has-image");
+      text.innerHTML = `${current.name}<br><small>loaded · preview not supported by this browser</small>`;
+    });
+
+    const set = async (file) => {
       if (!file) return;
-      if (!file.type.startsWith("image/")) { toast("Please choose an image file.", "error"); return; }
+      if (!isImage(file)) { toast("Please choose an image file.", "error"); return; }
+      if (isSvg(file)) {
+        try { file = await svgToPng(file); toast("SVG converted to PNG for hiding.", "info"); }
+        catch (err) { toast(err.message, "error"); return; }
+      }
       current = file;
+      text.innerHTML = originalText;
       if (preview.src) URL.revokeObjectURL(preview.src);
       preview.src = URL.createObjectURL(file);
       preview.hidden = false;

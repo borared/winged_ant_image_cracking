@@ -40,6 +40,13 @@ document.addEventListener("DOMContentLoaded", () => {
     updateMeter();
   }
 
+  // TIFF output and HEIC input can't be drawn by most browsers: hide that side of the comparison.
+  ["hide-orig-img", "hide-stego-img"].forEach((id) => {
+    const img = $(id);
+    img.addEventListener("error", () => { img.closest("figure").hidden = true; });
+    img.addEventListener("load", () => { img.closest("figure").hidden = false; });
+  });
+
   message.addEventListener("input", updateMeter);
   cipher.addEventListener("change", updateCipher);
   updateCipher();
@@ -55,14 +62,16 @@ document.addEventListener("DOMContentLoaded", () => {
         message: message.value,
         cipher: cipher.value,
         password: passLabel.hidden ? null : password.value,
+        format: $("hide-format").value,
       });
+      const filename = meta.filename || "wingedant_secret.png";
       const url = URL.createObjectURL(blob);
-      const a = Object.assign(document.createElement("a"), { href: url, download: "wingedant_secret.png" });
+      const a = Object.assign(document.createElement("a"), { href: url, download: filename });
       a.click();
       $("hide-orig-img").src = $("hide-preview").src;
       $("hide-stego-img").src = url;
       $("hide-result").hidden = false;
-      UI.toast("Secret hidden. Downloaded wingedant_secret.png", "info");
+      UI.toast(`Secret hidden. Downloaded ${filename}`, "info");
       if (meta.warning) UI.toast(meta.warning, "warn", 7000);
     });
   });

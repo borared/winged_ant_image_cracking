@@ -1,5 +1,6 @@
 flask>=3.0
 pillow>=10.0
+pillow-heif>=0.16
 cryptography>=42.0
 python-dotenv>=1.0
 waitress>=3.0

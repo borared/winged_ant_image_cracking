@@ -23,7 +23,7 @@ const API = (() => {
 
   return {
     capacity: (image) => request("/capacity", fd({ image })),
-    hide: ({ image, message, cipher, password }) => request("/hide", fd({ image, message, cipher, password }), "blob"),
+    hide: ({ image, message, cipher, password, format }) => request("/hide", fd({ image, message, cipher, password, format }), "blob"),
     reveal: ({ image, password }) => request("/reveal", fd({ image, password })),
     xray: ({ image, original }) => request("/xray", fd({ image, original }), "blob"),
   };
