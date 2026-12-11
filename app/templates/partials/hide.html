@@ -1,0 +1,37 @@
+<div class="grid">
+  <div>
+    <label class="dropzone" id="hide-drop">
+      <input type="file" id="hide-file" accept="image/*" hidden>
+      <img id="hide-preview" class="preview" alt="" hidden>
+      <span class="dz-text">Drop a cover image here<br><small>or click to choose · PNG recommended</small></span>
+    </label>
+    <div class="capacity" id="hide-capacity" hidden>
+      <div class="cap-bar"><div class="cap-fill" id="cap-fill"></div></div>
+      <div class="cap-info"><span id="cap-used">0</span> / <span id="cap-max">0</span> bytes · <span id="cap-dim"></span></div>
+    </div>
+  </div>
+
+  <form id="hide-form" class="form" autocomplete="off">
+    <label>Secret message
+      <textarea id="hide-message" rows="7" placeholder="We are looking for highly intelligent individuals..."></textarea>
+    </label>
+    <label>Cipher
+      <select id="hide-cipher">
+        {% for c in ciphers %}
+        <option value="{{ c.name }}" data-needs-pass="{{ 1 if c.requires_password else 0 }}">{{ c.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label id="hide-pass-label">Password
+      <input type="password" id="hide-password" placeholder="••••••••">
+    </label>
+    <button type="submit" class="btn" id="hide-btn">Hide &amp; Download</button>
+    <div class="result" id="hide-result" hidden>
+      <div class="compare">
+        <figure><img id="hide-orig-img" alt="original"><figcaption>ORIGINAL</figcaption></figure>
+        <figure><img id="hide-stego-img" alt="stego"><figcaption>WITH SECRET</figcaption></figure>
+      </div>
+      <p class="dim">Can you spot the difference? Neither can anyone else.</p>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,21 @@
+<p class="dim intro">Your eyes see colors. X-Ray sees bits. Upload a stego image to view its <b>LSB plane</b>,
+  or add the original to highlight every pixel that was changed.</p>
+<div class="grid">
+  <form id="xray-form" class="form">
+    <label class="dropzone small" id="xray-drop">
+      <input type="file" id="xray-file" accept="image/*" hidden>
+      <img id="xray-preview" class="preview" alt="" hidden>
+      <span class="dz-text">Stego / suspicious image</span>
+    </label>
+    <label class="dropzone small" id="xray-orig-drop">
+      <input type="file" id="xray-orig-file" accept="image/*" hidden>
+      <img id="xray-orig-preview" class="preview" alt="" hidden>
+      <span class="dz-text">Original image <small>(optional, for diff)</small></span>
+    </label>
+    <button type="submit" class="btn" id="xray-btn">Scan</button>
+  </form>
+  <div class="xray-result" id="xray-result" hidden>
+    <img id="xray-img" alt="x-ray result" class="pixelated">
+    <p id="xray-meta" class="dim"></p>
+  </div>
+</div>

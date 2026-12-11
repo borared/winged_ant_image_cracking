@@ -1,0 +1,56 @@
+"""Domain exceptions shared by core, services and API layers.
+
+Each exception has a stable machine-readable ``code`` and an HTTP ``status``
+so the API layer can map them to JSON responses without knowing the details.
+"""
+
+
+class CicadaError(Exception):
+    code = "CICADA_ERROR"
+    status = 400
+
+    def __init__(self, message: str | None = None):
+        super().__init__(message or self.__doc__ or self.code)
+        self.message = message or (self.__doc__ or self.code).strip()
+
+
+class ValidationError(CicadaError):
+    """Invalid input."""
+    code = "VALIDATION_ERROR"
+    status = 400
+
+
+class InvalidImageError(CicadaError):
+    """The uploaded file is not a valid image."""
+    code = "INVALID_IMAGE"
+    status = 415
+
+
+class CapacityExceededError(CicadaError):
+    """The message is too large to fit in this image."""
+    code = "CAPACITY_EXCEEDED"
+    status = 413
+
+
+class NoHiddenDataError(CicadaError):
+    """No hidden message was found in this image."""
+    code = "NO_HIDDEN_DATA"
+    status = 422
+
+
+class CorruptedPayloadError(CicadaError):
+    """The hidden data is corrupted or the image was modified (e.g. saved as JPEG)."""
+    code = "CORRUPTED_PAYLOAD"
+    status = 422
+
+
+class InvalidPasswordError(CicadaError):
+    """Wrong password, or the data has been tampered with."""
+    code = "INVALID_PASSWORD"
+    status = 401
+
+
+class UnknownAlgorithmError(CicadaError):
+    """Unknown algorithm."""
+    code = "UNKNOWN_ALGORITHM"
+    status = 400

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="hero">
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <ellipse cx="50" cy="30" rx="10" ry="9"/>
+      <path d="M50 39 L50 85"/>
+      <path d="M44 42 C20 30 8 50 14 70 C24 62 36 54 46 50"/>
+      <path d="M56 42 C80 30 92 50 86 70 C76 62 64 54 54 50"/>
+      <path d="M45 55 C30 62 26 78 32 92 C38 80 42 70 48 62"/>
+      <path d="M55 55 C70 62 74 78 68 92 C62 80 58 70 52 62"/>
+      <circle cx="45" cy="28" r="2" fill="currentColor"/><circle cx="55" cy="28" r="2" fill="currentColor"/>
+    </g>
+  </svg>
+  <h1 class="glitch" data-text="CICADA">CICADA</h1>
+  <p class="tagline" id="tagline">Hello. There is a message hidden in plain sight.</p>
+</header>
+
+<main class="container">
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="hide" role="tab">01 // HIDE</button>
+    <button class="tab" data-tab="reveal" role="tab">02 // REVEAL</button>
+    <button class="tab" data-tab="xray" role="tab">03 // X-RAY</button>
+  </nav>
+
+  <section class="panel active" id="panel-hide">{% include "partials/hide.html" %}</section>
+  <section class="panel" id="panel-reveal">{% include "partials/reveal.html" %}</section>
+  <section class="panel" id="panel-xray">{% include "partials/xray.html" %}</section>
+</main>
+
+<footer class="footer">
+  <span>LSB Steganography · AES-256-GCM · PNG</span>
+  <span class="dim">3301</span>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/hide.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reveal.js') }}"></script>
+<script src="{{ url_for('static', filename='js/xray.js') }}"></script>
+{% endblock %}

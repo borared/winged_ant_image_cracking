@@ -1,0 +1,18 @@
+<div class="grid">
+  <label class="dropzone" id="reveal-drop">
+    <input type="file" id="reveal-file" accept="image/png,image/*" hidden>
+    <img id="reveal-preview" class="preview" alt="" hidden>
+    <span class="dz-text">Drop a suspicious image here<br><small>or click to choose</small></span>
+  </label>
+
+  <form id="reveal-form" class="form" autocomplete="off">
+    <label>Password / Key <small class="dim">(leave empty if none)</small>
+      <input type="password" id="reveal-password" placeholder="••••••••">
+    </label>
+    <button type="submit" class="btn" id="reveal-btn">Reveal</button>
+    <div class="terminal" id="reveal-output" hidden>
+      <div class="term-head"><span id="reveal-cipher"></span></div>
+      <pre id="reveal-text"></pre>
+    </div>
+  </form>
+</div>
