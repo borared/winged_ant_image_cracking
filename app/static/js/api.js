@@ -12,6 +12,11 @@ const API = (() => {
     const metaHeader = res.headers.get("X-WingedAnt-Meta");
     const meta = metaHeader ? JSON.parse(metaHeader) : {};
     if (expect === "blob") return { blob: await res.blob(), meta };
+    if (expect === "auto") {
+      const ct = res.headers.get("Content-Type") || "";
+      if (ct.includes("application/json")) return res.json();
+      return { kind: "file", blob: await res.blob(), meta };
+    }
     return res.json();
   }
 
@@ -23,8 +28,9 @@ const API = (() => {
 
   return {
     capacity: (image) => request("/capacity", fd({ image })),
-    hide: ({ image, message, cipher, password }) => request("/hide", fd({ image, message, cipher, password }), "blob"),
-    reveal: ({ image, password }) => request("/reveal", fd({ image, password })),
+    hide: ({ image, message, file, cipher, password }) =>
+      request("/hide", fd({ image, message, file, cipher, password }), "blob"),
+    reveal: ({ image, password }) => request("/reveal", fd({ image, password }), "auto"),
     xray: ({ image, original }) => request("/xray", fd({ image, original }), "blob"),
   };
 })();

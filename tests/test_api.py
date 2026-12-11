@@ -40,7 +40,10 @@ def test_hide_reveal_aes(client, image):
     r = _hide(client, image)
     assert r.status_code == 200 and r.mimetype == "image/png"
     rv = _reveal(client, r.data, "3301")
-    assert rv.get_json() == {"message": "The winged ant flies at dawn", "cipher": "aes-gcm"}
+    body = rv.get_json()
+    assert body["message"] == "The winged ant flies at dawn"
+    assert body["cipher"] == "aes-gcm"
+    assert body["kind"] == "text"
 
 
 def test_wrong_password(client, image):
@@ -98,3 +101,79 @@ def test_xray_lsb_and_diff(client, image):
     })
     meta = json.loads(r.headers["X-WingedAnt-Meta"])
     assert meta["mode"] == "diff" and 0 < meta["changed_pixels"] < meta["total_pixels"]
+
+
+def _make_docx_bytes() -> bytes:
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("word/document.xml", b"<w:document>Classified</w:document>")
+    return buf.getvalue()
+
+
+def _make_xlsx_bytes() -> bytes:
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("xl/workbook.xml", b"<workbook/>")
+    return buf.getvalue()
+
+
+def _hide_file(client, img, filename, content, cipher="aes-gcm", password="3301"):
+    data = {
+        "image": (to_bytes(img), "cover.png"),
+        "file": (io.BytesIO(content), filename),
+        "cipher": cipher,
+    }
+    if password is not None:
+        data["password"] = password
+    return client.post("/api/v1/hide", data=data, content_type="multipart/form-data")
+
+
+def test_hide_reveal_all_file_types(client, image):
+    samples = [
+        ("mission.pdf", b"%PDF-1.7\n%secret pdf content\n%%EOF", "application/pdf"),
+        ("plan.docx", _make_docx_bytes(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+        ("sheet.xlsx", _make_xlsx_bytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+        ("clue.txt", b"Follow the white rabbit.\n3301", "text/plain"),
+    ]
+    for fname, raw, mime in samples:
+        r = _hide_file(client, image, fname, raw)
+        assert r.status_code == 200 and r.mimetype == "image/png"
+        rv = _reveal(client, r.data, "3301")
+        assert rv.status_code == 200
+        assert rv.data == raw
+        meta = json.loads(rv.headers["X-WingedAnt-Meta"])
+        assert meta["kind"] == "file"
+        assert meta["filename"] == fname
+        assert meta["mime"] == mime
+        assert meta["size"] == len(raw)
+
+
+def test_file_wrong_password(client, image):
+    r = _hide_file(client, image, "clue.txt", b"secret text")
+    rv = _reveal(client, r.data, "wrong")
+    assert rv.status_code == 401
+    assert rv.get_json()["error"]["code"] == "INVALID_PASSWORD"
+
+
+def test_file_caesar_rejected(client, image):
+    r = _hide_file(client, image, "clue.txt", b"secret", cipher="caesar", password="3")
+    assert r.status_code == 400
+    assert r.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_file_unsupported_type_rejected(client, image):
+    r = _hide_file(client, image, "virus.exe", b"MZ\x90\x00")
+    assert r.status_code == 415
+    assert r.get_json()["error"]["code"] == "UNSUPPORTED_FILE_TYPE"
+
+
+def test_v1_backward_compatible(client):
+    """Existing v1 puzzle_stego.png (created before v2) must still decode."""
+    from pathlib import Path
+    puzzle = Path("demo/puzzle_stego.png")
+    if puzzle.exists():
+        rv = _reveal(client, puzzle.read_bytes(), "3301")
+        assert rv.status_code == 200
+        assert "3301" in rv.get_json()["message"]
