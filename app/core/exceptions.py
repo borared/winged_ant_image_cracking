@@ -54,3 +54,21 @@ class UnknownAlgorithmError(WingedAntError):
     """Unknown algorithm."""
     code = "UNKNOWN_ALGORITHM"
     status = 400
+
+
+class UnsupportedFileTypeError(WingedAntError):
+    """This file type is not supported."""
+    code = "UNSUPPORTED_FILE_TYPE"
+    status = 415
+
+
+class FileTooLargeError(WingedAntError):
+    """The file exceeds the maximum allowed size."""
+    code = "FILE_TOO_LARGE"
+    status = 413
+
+
+class IntegrityError(WingedAntError):
+    """File integrity check failed (SHA-256 mismatch)."""
+    code = "INTEGRITY_ERROR"
+    status = 422
