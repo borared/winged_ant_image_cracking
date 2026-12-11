@@ -10,6 +10,7 @@ class Cipher(ABC):
     #: human readable label for the UI
     label: str = ""
     requires_password: bool = True
+    supports_binary: bool = True
 
     def __init__(self, **options):
         self.options = options

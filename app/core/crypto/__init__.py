@@ -30,7 +30,12 @@ def get_cipher_by_id(cipher_id: int, **options) -> Cipher:
 
 def list_ciphers() -> list[dict]:
     return [
-        {"name": c.name, "label": c.label, "requires_password": c.requires_password}
+        {
+            "name": c.name,
+            "label": c.label,
+            "requires_password": c.requires_password,
+            "supports_binary": c.supports_binary,
+        }
         for c in sorted(_BY_ID.values(), key=lambda c: (c.id == 0, c.id))  # strongest first, "none" last
     ]
 

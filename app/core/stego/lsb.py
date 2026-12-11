@@ -1,8 +1,11 @@
-"""Least Significant Bit (LSB) steganography: 1 bit in each R, G, B channel value."""
+"""Least Significant Bit (LSB) steganography: 1 bit in each R, G, B channel value.
+
+Uses NumPy vectorization so multi-megabyte files embed and extract in milliseconds.
+"""
+import numpy as np
 from PIL import Image
 
 from .. import payload as payload_codec
-from ..bits import bits_to_bytes, bytes_to_bits
 from ..exceptions import CapacityExceededError, NoHiddenDataError
 from . import register_engine
 from .base import StegoEngine
@@ -26,22 +29,23 @@ class LSBEngine(StegoEngine):
         cap = self.capacity(img)
         if len(payload) > cap:
             raise CapacityExceededError(
-                f"Message needs {len(payload)} bytes but the image can only hold {cap} bytes."
+                f"Data needs {len(payload):,} bytes but this image can only hold {cap:,} bytes."
             )
-        raw = bytearray(img.tobytes())
-        for i, bit in enumerate(bytes_to_bits(payload)):
-            raw[i] = (raw[i] & 0xFE) | bit
-        return Image.frombytes("RGB", img.size, bytes(raw))
+        arr = np.array(img, dtype=np.uint8, copy=True)
+        flat = arr.ravel()
+        bits = np.unpackbits(np.frombuffer(payload, dtype=np.uint8))
+        flat[: bits.size] = (flat[: bits.size] & np.uint8(0xFE)) | bits
+        return Image.fromarray(arr, mode="RGB")
 
     def extract(self, img: Image.Image) -> bytes:
         img = self._rgb(img)
-        raw = img.tobytes()
+        flat = np.asarray(img, dtype=np.uint8).ravel()
         header_bits = payload_codec.HEADER_SIZE * 8
-        if len(raw) < header_bits:
+        if flat.size < header_bits:
             raise NoHiddenDataError()
-        header = bits_to_bytes(b & 1 for b in raw[:header_bits])
+        header = np.packbits(flat[:header_bits] & np.uint8(1)).tobytes()
         _, length = payload_codec.parse_header(header)
         total_bits = (payload_codec.HEADER_SIZE + length) * 8
-        if total_bits > len(raw):
+        if total_bits > flat.size:
             raise NoHiddenDataError()
-        return bits_to_bytes(b & 1 for b in raw[:total_bits])
+        return np.packbits(flat[:total_bits] & np.uint8(1)).tobytes()

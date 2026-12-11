@@ -29,6 +29,7 @@ class CaesarCipher(Cipher):
     name = "caesar"
     label = "Caesar (weak, puzzle mode)"
     requires_password = True
+    supports_binary = False
 
     def encrypt(self, data: bytes, password: str | None) -> bytes:
         return caesar_shift(data.decode("utf-8"), _parse_shift(password)).encode("utf-8")
