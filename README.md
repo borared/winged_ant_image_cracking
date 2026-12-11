@@ -1,4 +1,4 @@
-# 🕵️ CICADA — Image Steganography Lab
+# 🕵️ WingedAnt — Image Steganography Lab
 
 Hide encrypted secret messages inside ordinary PNG images — inspired by the **Cicada 3301** puzzle.
 
