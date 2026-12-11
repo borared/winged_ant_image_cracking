@@ -34,7 +34,7 @@ then add it to the import line at the bottom of `app/core/crypto/__init__.py`. I
 
 ## Payload format
 ```
-| "C3301" (5B) | VERSION (1B) | CIPHER_ID (1B) | LENGTH uint32 BE (4B) | DATA |
+| "WGANT" (5B) | VERSION (1B) | CIPHER_ID (1B) | LENGTH uint32 BE (4B) | DATA |
 AES-GCM DATA = salt(16) | iterations(4) | nonce(12) | ciphertext | tag(16)
 ```
 
@@ -44,9 +44,9 @@ AES-GCM DATA = salt(16) | iterations(4) | nonce(12) | ciphertext | tag(16)
 | GET | `/api/v1/health` | – | `{"status":"ok"}` |
 | GET | `/api/v1/algorithms` | – | engines + ciphers |
 | POST | `/api/v1/capacity` | `image` | `{max_bytes, width, height, aes_overhead, warning}` |
-| POST | `/api/v1/hide` | `image, message, cipher, password?` | PNG download (+ `X-Cicada-Meta` header) |
+| POST | `/api/v1/hide` | `image, message, cipher, password?` | PNG download (+ `X-WingedAnt-Meta` header) |
 | POST | `/api/v1/reveal` | `image, password?` | `{message, cipher}` |
-| POST | `/api/v1/xray` | `image, original?` | PNG (+ `X-Cicada-Meta` header) |
+| POST | `/api/v1/xray` | `image, original?` | PNG (+ `X-WingedAnt-Meta` header) |
 
 Errors: `{"error": {"code": "...", "message": "..."}}` — codes: `VALIDATION_ERROR` 400, `INVALID_PASSWORD` 401,
 `CAPACITY_EXCEEDED`/`FILE_TOO_LARGE` 413, `INVALID_IMAGE` 415, `NO_HIDDEN_DATA`/`CORRUPTED_PAYLOAD` 422.

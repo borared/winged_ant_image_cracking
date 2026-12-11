@@ -19,8 +19,8 @@ def _service() -> StegoService:
 def _png_response(png: bytes, filename: str, meta: dict | None = None, download: bool = True):
     resp = send_file(io.BytesIO(png), mimetype="image/png", as_attachment=download, download_name=filename)
     if meta:
-        resp.headers["X-Cicada-Meta"] = json.dumps(meta)
-        resp.headers["Access-Control-Expose-Headers"] = "X-Cicada-Meta"
+        resp.headers["X-WingedAnt-Meta"] = json.dumps(meta)
+        resp.headers["Access-Control-Expose-Headers"] = "X-WingedAnt-Meta"
     resp.headers["Cache-Control"] = "no-store"
     return resp
 
@@ -51,7 +51,7 @@ def hide():
     password = get_text(request, "password")
     stego = _service().hide(loaded.image, message, cipher, password)
     meta = {"cipher": cipher, "warning": loaded.warning}
-    return _png_response(to_png_bytes(stego), "cicada_secret.png", meta)
+    return _png_response(to_png_bytes(stego), "wingedant_secret.png", meta)
 
 
 @api_v1.post("/reveal")

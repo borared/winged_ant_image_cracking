@@ -1,4 +1,4 @@
-# Project Report — CICADA: Image Steganography Lab
+# Project Report — WingedAnt: Image Steganography Lab
 
 > Team: _Member 1, Member 2, Member 3_ · Course: Cybersecurity · Date: December 2026
 

@@ -1,4 +1,4 @@
-"""Classic Caesar cipher (A-Z / a-z only). Weak on purpose — great for Cicada-style puzzles."""
+"""Classic Caesar cipher (A-Z / a-z only). Weak on purpose — great for puzzle mode."""
 from ..exceptions import ValidationError
 from . import register_cipher
 from .base import Cipher

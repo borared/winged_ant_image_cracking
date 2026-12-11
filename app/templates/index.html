@@ -2,36 +2,46 @@
 {% block content %}
 <header class="hero">
   <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
-    <g fill="none" stroke="currentColor" stroke-width="2">
-      <ellipse cx="50" cy="30" rx="10" ry="9"/>
-      <path d="M50 39 L50 85"/>
-      <path d="M44 42 C20 30 8 50 14 70 C24 62 36 54 46 50"/>
-      <path d="M56 42 C80 30 92 50 86 70 C76 62 64 54 54 50"/>
-      <path d="M45 55 C30 62 26 78 32 92 C38 80 42 70 48 62"/>
-      <path d="M55 55 C70 62 74 78 68 92 C62 80 58 70 52 62"/>
-      <circle cx="45" cy="28" r="2" fill="currentColor"/><circle cx="55" cy="28" r="2" fill="currentColor"/>
+    <!-- Winged ant, top-down view -->
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <!-- wings: forewings and hindwings -->
+      <g fill="currentColor" fill-opacity=".12">
+        <path d="M46 36 C32 20 12 20 6 30 C10 41 30 42 46 40 Z"/>
+        <path d="M54 36 C68 20 88 20 94 30 C90 41 70 42 54 40 Z"/>
+        <path d="M46 42 C34 44 18 50 16 58 C26 61 39 53 46 45 Z"/>
+        <path d="M54 42 C66 44 82 50 84 58 C74 61 61 53 54 45 Z"/>
+      </g>
+      <path d="M45 37 L14 29 M55 37 L86 29" stroke-width="1" opacity=".7"/>
+      <!-- antennae -->
+      <path d="M47 19 L42 10 L33 7 M53 19 L58 10 L67 7"/>
+      <!-- legs -->
+      <path d="M45 39 L33 43 L26 50 M55 39 L67 43 L74 50"/>
+      <path d="M45 43 L34 54 L30 66 M55 43 L66 54 L70 66"/>
+      <path d="M46 47 L39 62 L37 80 M54 47 L61 62 L63 80"/>
+      <!-- body: head, thorax, waist, abdomen -->
+      <circle cx="50" cy="24" r="6.5"/>
+      <ellipse cx="50" cy="40" rx="5.5" ry="9"/>
+      <circle cx="50" cy="52.5" r="2.5"/>
+      <ellipse cx="50" cy="71" rx="10" ry="15"/>
+      <path d="M41 66 Q50 69 59 66 M40.5 74 Q50 77 59.5 74" stroke-width="1" opacity=".7"/>
+      <circle cx="46.5" cy="22" r="1.6" fill="currentColor"/><circle cx="53.5" cy="22" r="1.6" fill="currentColor"/>
     </g>
   </svg>
-  <h1 class="glitch" data-text="CICADA">CICADA</h1>
+  <h1 class="glitch" data-text="WINGED ANT">WINGED ANT</h1>
   <p class="tagline" id="tagline">Hello. There is a message hidden in plain sight.</p>
 </header>
 
 <main class="container">
   <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="hide" role="tab">01 // HIDE</button>
-    <button class="tab" data-tab="reveal" role="tab">02 // REVEAL</button>
-    <button class="tab" data-tab="xray" role="tab">03 // X-RAY</button>
+    <button class="tab active" data-tab="hide" role="tab">01 HIDE</button>
+    <button class="tab" data-tab="reveal" role="tab">02 REVEAL</button>
+    <button class="tab" data-tab="xray" role="tab">03 X-RAY</button>
   </nav>
 
   <section class="panel active" id="panel-hide">{% include "partials/hide.html" %}</section>
   <section class="panel" id="panel-reveal">{% include "partials/reveal.html" %}</section>
   <section class="panel" id="panel-xray">{% include "partials/xray.html" %}</section>
 </main>
-
-<footer class="footer">
-  <span>LSB Steganography · AES-256-GCM · PNG</span>
-  <span class="dim">3301</span>
-</footer>
 {% endblock %}
 
 {% block scripts %}

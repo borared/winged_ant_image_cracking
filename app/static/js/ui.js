@@ -63,8 +63,26 @@ const UI = (() => {
     });
   }
 
+  /** Eye buttons that switch a password field between hidden and visible. */
+  function initPasswordToggles() {
+    document.querySelectorAll(".pw-toggle").forEach((btn) => {
+      const input = btn.parentElement.querySelector("input");
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        const label = show ? "Hide password" : "Show password";
+        btn.setAttribute("aria-pressed", String(show));
+        btn.setAttribute("aria-label", label);
+        btn.title = label;
+        input.focus();
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initTabs();
+    initPasswordToggles();
     const tag = document.getElementById("tagline");
     if (tag) typewriter(tag, tag.textContent, 40);
   });

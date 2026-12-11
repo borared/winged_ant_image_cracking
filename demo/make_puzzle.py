@@ -1,4 +1,4 @@
-"""Generate the Cicada-style demo puzzle images.
+"""Generate the WingedAnt demo puzzle images.
 
 Usage:  python demo/make_puzzle.py [--cover path/to/your.png] [--password 3301]
 
@@ -27,12 +27,12 @@ SECRET = (
     "You found the message hidden in this image. Well done.\n"
     "Now find the professor and say the word: 3301.\n"
     "Good luck.\n"
-    "- CICADA"
+    "- WINGED ANT"
 )
 
 
 def make_cover(size=(900, 600)) -> Image.Image:
-    """Dark, grainy image with a cryptic caption — looks like the original Cicada post."""
+    """Dark, grainy image with a cryptic caption — in the style of the original Cicada 3301 post."""
     w, h = size
     rnd = random.Random(3301)
     img = Image.new("RGB", size, (8, 8, 8))

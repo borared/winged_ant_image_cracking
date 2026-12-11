@@ -5,8 +5,8 @@ so the API layer can map them to JSON responses without knowing the details.
 """
 
 
-class CicadaError(Exception):
-    code = "CICADA_ERROR"
+class WingedAntError(Exception):
+    code = "WINGEDANT_ERROR"
     status = 400
 
     def __init__(self, message: str | None = None):
@@ -14,43 +14,43 @@ class CicadaError(Exception):
         self.message = message or (self.__doc__ or self.code).strip()
 
 
-class ValidationError(CicadaError):
+class ValidationError(WingedAntError):
     """Invalid input."""
     code = "VALIDATION_ERROR"
     status = 400
 
 
-class InvalidImageError(CicadaError):
+class InvalidImageError(WingedAntError):
     """The uploaded file is not a valid image."""
     code = "INVALID_IMAGE"
     status = 415
 
 
-class CapacityExceededError(CicadaError):
+class CapacityExceededError(WingedAntError):
     """The message is too large to fit in this image."""
     code = "CAPACITY_EXCEEDED"
     status = 413
 
 
-class NoHiddenDataError(CicadaError):
+class NoHiddenDataError(WingedAntError):
     """No hidden message was found in this image."""
     code = "NO_HIDDEN_DATA"
     status = 422
 
 
-class CorruptedPayloadError(CicadaError):
+class CorruptedPayloadError(WingedAntError):
     """The hidden data is corrupted or the image was modified (e.g. saved as JPEG)."""
     code = "CORRUPTED_PAYLOAD"
     status = 422
 
 
-class InvalidPasswordError(CicadaError):
+class InvalidPasswordError(WingedAntError):
     """Wrong password, or the data has been tampered with."""
     code = "INVALID_PASSWORD"
     status = 401
 
 
-class UnknownAlgorithmError(CicadaError):
+class UnknownAlgorithmError(WingedAntError):
     """Unknown algorithm."""
     code = "UNKNOWN_ALGORITHM"
     status = 400

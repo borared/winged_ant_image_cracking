@@ -57,12 +57,12 @@ document.addEventListener("DOMContentLoaded", () => {
         password: passLabel.hidden ? null : password.value,
       });
       const url = URL.createObjectURL(blob);
-      const a = Object.assign(document.createElement("a"), { href: url, download: "cicada_secret.png" });
+      const a = Object.assign(document.createElement("a"), { href: url, download: "wingedant_secret.png" });
       a.click();
       $("hide-orig-img").src = $("hide-preview").src;
       $("hide-stego-img").src = url;
       $("hide-result").hidden = false;
-      UI.toast("Secret hidden. Downloaded cicada_secret.png", "info");
+      UI.toast("Secret hidden. Downloaded wingedant_secret.png", "info");
       if (meta.warning) UI.toast(meta.warning, "warn", 7000);
     });
   });

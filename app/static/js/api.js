@@ -9,7 +9,7 @@ const API = (() => {
       try { msg = (await res.json()).error.message; } catch (_) { /* non-JSON */ }
       throw new Error(msg);
     }
-    const metaHeader = res.headers.get("X-Cicada-Meta");
+    const metaHeader = res.headers.get("X-WingedAnt-Meta");
     const meta = metaHeader ? JSON.parse(metaHeader) : {};
     if (expect === "blob") return { blob: await res.blob(), meta };
     return res.json();

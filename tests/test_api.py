@@ -6,7 +6,7 @@ from PIL import Image
 from tests.conftest import make_image, to_bytes
 
 
-def _hide(client, img, message="The cicada sings at dawn", cipher="aes-gcm", password="3301"):
+def _hide(client, img, message="The winged ant flies at dawn", cipher="aes-gcm", password="3301"):
     data = {"image": (to_bytes(img), "cover.png"), "message": message, "cipher": cipher}
     if password is not None:
         data["password"] = password
@@ -26,7 +26,7 @@ def test_health(client):
 
 def test_index_page(client):
     r = client.get("/")
-    assert r.status_code == 200 and b"CICADA" in r.data
+    assert r.status_code == 200 and b"WINGED ANT" in r.data
 
 
 def test_capacity(client, image):
@@ -40,7 +40,7 @@ def test_hide_reveal_aes(client, image):
     r = _hide(client, image)
     assert r.status_code == 200 and r.mimetype == "image/png"
     rv = _reveal(client, r.data, "3301")
-    assert rv.get_json() == {"message": "The cicada sings at dawn", "cipher": "aes-gcm"}
+    assert rv.get_json() == {"message": "The winged ant flies at dawn", "cipher": "aes-gcm"}
 
 
 def test_wrong_password(client, image):
@@ -90,11 +90,11 @@ def test_xray_lsb_and_diff(client, image):
     stego = _hide(client, image, cipher="none", password=None).data
     r = client.post("/api/v1/xray", data={"image": (io.BytesIO(stego), "s.png")})
     assert r.status_code == 200 and r.mimetype == "image/png"
-    assert json.loads(r.headers["X-Cicada-Meta"])["mode"] == "lsb-plane"
+    assert json.loads(r.headers["X-WingedAnt-Meta"])["mode"] == "lsb-plane"
 
     r = client.post("/api/v1/xray", data={
         "image": (io.BytesIO(stego), "s.png"),
         "original": (to_bytes(image), "o.png"),
     })
-    meta = json.loads(r.headers["X-Cicada-Meta"])
+    meta = json.loads(r.headers["X-WingedAnt-Meta"])
     assert meta["mode"] == "diff" and 0 < meta["changed_pixels"] < meta["total_pixels"]

@@ -2,7 +2,7 @@
 
 Hide encrypted secret messages inside ordinary PNG images — inspired by the **Cicada 3301** puzzle.
 
-**Features:** LSB steganography · AES-256-GCM encryption · Caesar puzzle mode · capacity meter · X-Ray (LSB plane & diff heatmap) · dark Cicada-themed UI.
+**Features:** LSB steganography · AES-256-GCM encryption · Caesar puzzle mode · capacity meter · X-Ray (LSB plane & diff heatmap) · green-on-black hacker UI with binary rain.
 
 ## Quick start (Windows / PowerShell)
 ```powershell

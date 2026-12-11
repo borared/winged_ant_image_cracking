@@ -4,7 +4,7 @@ import logging
 from flask import Flask, jsonify, request
 from werkzeug.exceptions import HTTPException, RequestEntityTooLarge
 
-from ..core.exceptions import CicadaError
+from ..core.exceptions import WingedAntError
 
 log = logging.getLogger(__name__)
 
@@ -14,8 +14,8 @@ def _error(code: str, message: str, status: int):
 
 
 def register_error_handlers(app: Flask) -> None:
-    @app.errorhandler(CicadaError)
-    def handle_cicada(err: CicadaError):
+    @app.errorhandler(WingedAntError)
+    def handle_wingedant(err: WingedAntError):
         return _error(err.code, err.message, err.status)
 
     @app.errorhandler(RequestEntityTooLarge)

@@ -6,7 +6,7 @@ from app.core.exceptions import CorruptedPayloadError, NoHiddenDataError
 
 
 def test_bits_roundtrip():
-    data = b"\x00\xffCicada"
+    data = b"\x00\xffWingedAnt"
     assert bits_to_bytes(bytes_to_bits(data)) == data
 
 
@@ -16,8 +16,13 @@ def test_bits_msb_first():
 
 def test_pack_unpack():
     raw = payload.pack(b"hello", cipher_id=1)
-    assert raw.startswith(b"C3301")
+    assert raw.startswith(b"WGANT")
     assert len(raw) == payload.HEADER_SIZE + 5
+    assert payload.unpack(raw) == (1, b"hello")
+
+
+def test_legacy_magic_still_readable():
+    raw = b"C3301" + payload.pack(b"hello", cipher_id=1)[5:]
     assert payload.unpack(raw) == (1, b"hello")
 
 
