@@ -9,7 +9,10 @@ from ..core.crypto import list_ciphers
 from ..core.exceptions import ValidationError
 from ..core.filetypes import list_file_types
 from ..core.stego import list_engines
-from ..services.image_service import load_image, to_png_bytes
+from ..core.exceptions import CorruptedPayloadError, NoHiddenDataError
+from ..services.image_service import (
+    LOSSY_FORMATS, NO_ALPHA_FORMATS, load_image, to_image_bytes, to_png_bytes,
+)
 from ..services.stego_service import StegoService
 from . import api_v1
 from .schemas import get_file, get_text
@@ -60,26 +63,41 @@ def hide():
     loaded = load_image(get_file(request, "image"))
     cipher = get_text(request, "cipher", default="aes-gcm")
     password = get_text(request, "password")
+    out_format = get_text(request, "format", default="png")
     secret_file = get_file(request, "file", required=False)
 
     if secret_file is not None:
         raw = secret_file.read()
         stego = _service().hide_file(loaded.image, secret_file.filename, raw, cipher, password)
-        meta = {"kind": "file", "cipher": cipher, "warning": loaded.warning}
+        kind = "file"
     else:
         message = get_text(request, "message")
         if not message:
             raise ValidationError("Provide either a secret message or a file to hide.")
         stego = _service().hide(loaded.image, message, cipher, password)
-        meta = {"kind": "text", "cipher": cipher, "warning": loaded.warning}
+        kind = "text"
 
-    return _file_response(to_png_bytes(stego), "image/png", "cicada_secret.png", meta)
+    data, ext, mimetype = to_image_bytes(stego, out_format)
+    filename = f"wingedant_secret.{ext}"
+    warnings = [loaded.warning] if loaded.warning else []
+    if stego.mode == "RGBA" and out_format.lower() in NO_ALPHA_FORMATS:
+        warnings.append(f"{ext.upper()} can't store transparency, so it was removed. Choose PNG to keep it.")
+    meta = {"kind": kind, "cipher": cipher, "warning": " ".join(warnings) or None, "filename": filename}
+    return _file_response(data, mimetype, filename, meta)
 
 
 @api_v1.post("/reveal")
 def reveal():
     loaded = load_image(get_file(request, "image"))
-    result = _service().reveal(loaded.image, get_text(request, "password"))
+    try:
+        result = _service().reveal(loaded.image, get_text(request, "password"))
+    except (NoHiddenDataError, CorruptedPayloadError) as err:
+        if loaded.source_format in LOSSY_FORMATS:
+            raise type(err)(
+                f"{err.message} This image is {loaded.source_format}, a lossy format: saving as "
+                f"{loaded.source_format} erases hidden data. Use the original file WingedAnt gave you."
+            ) from None
+        raise
 
     if isinstance(result.content, FileContent):
         fc = result.content

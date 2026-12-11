@@ -18,6 +18,7 @@ class LSBEngine(StegoEngine):
 
     @staticmethod
     def _rgb(img: Image.Image) -> Image.Image:
+        # RGBA -> RGB in Pillow drops alpha without blending, so colour values stay exact.
         return img if img.mode == "RGB" else img.convert("RGB")
 
     def capacity(self, img: Image.Image) -> int:
@@ -25,6 +26,7 @@ class LSBEngine(StegoEngine):
         return (w * h * 3) // 8
 
     def embed(self, img: Image.Image, payload: bytes) -> Image.Image:
+        alpha = img.getchannel("A") if img.mode == "RGBA" else None
         img = self._rgb(img)
         cap = self.capacity(img)
         if len(payload) > cap:
@@ -35,7 +37,10 @@ class LSBEngine(StegoEngine):
         flat = arr.ravel()
         bits = np.unpackbits(np.frombuffer(payload, dtype=np.uint8))
         flat[: bits.size] = (flat[: bits.size] & np.uint8(0xFE)) | bits
-        return Image.fromarray(arr, mode="RGB")
+        stego = Image.fromarray(arr, mode="RGB")
+        if alpha is not None:
+            stego.putalpha(alpha)  # transparency is kept as-is; only RGB carries data
+        return stego
 
     def extract(self, img: Image.Image) -> bytes:
         img = self._rgb(img)

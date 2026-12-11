@@ -1,9 +1,9 @@
 <div class="grid">
   <div>
     <label class="dropzone" id="hide-drop">
-      <input type="file" id="hide-file" accept="image/*" hidden>
+      <input type="file" id="hide-file" accept="image/*,.heic,.heif,.svg" hidden>
       <img id="hide-preview" class="preview" alt="" hidden>
-      <span class="dz-text">Drop a cover image here<br><small>or click to choose · PNG recommended</small></span>
+      <span class="dz-text">Drop a cover image here<br><small>or click to choose · PNG, JPG, WebP, GIF, BMP, TIFF, HEIC, SVG</small></span>
     </label>
     <div class="capacity" id="hide-capacity" hidden>
       <div class="cap-bar"><div class="cap-fill" id="cap-fill"></div></div>
@@ -51,6 +51,14 @@
     </label>
     <label id="hide-pass-label">Password
       <input type="password" id="hide-password" placeholder="••••••••">
+    </label>
+    <label>Save as
+      <select id="hide-format">
+        <option value="png">PNG (recommended)</option>
+        <option value="webp">WebP (lossless)</option>
+        <option value="tiff">TIFF</option>
+        <option value="bmp">BMP</option>
+      </select>
     </label>
     <button type="submit" class="btn" id="hide-btn">Hide &amp; Download</button>
     <div class="result" id="hide-result" hidden>
